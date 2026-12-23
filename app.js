@@ -1,12 +1,12 @@
-// SalesPulse UI Controller, Auto-Fill Parser, Step-by-Step Runner & 4-DB Hub
+// SalesRelay UI Controller, Auto-Fill Parser, Step-by-Step Runner & 4-DB Hub
 // Agents are modularized in ./agents/:
 //   parentAgent.js, child1MarketAnalyst.js, child2WorkDistributor.js, child3ProgressTracker.js
 
 const DB_KEYS = {
-  employees: 'salespulse_db_employees_v2',
-  customers: 'salespulse_db_customers_v2',
-  sales: 'salespulse_db_sales_v2',
-  leads: 'salespulse_db_leads_v2',
+  employees: 'salesrelay_db_employees_v2',
+  customers: 'salesrelay_db_customers_v2',
+  sales: 'salesrelay_db_sales_v2',
+  leads: 'salesrelay_db_leads_v2',
 };
 
 const DEFAULT_DBS = {
@@ -66,7 +66,7 @@ const SCENARIOS = {
 };
 
 const state = {
-  apiKey: (window.SALESPULSE_CONFIG?.GROQ_API_KEY || '').trim(),
+  apiKey: (window.SALESRELAY_CONFIG?.GROQ_API_KEY || '').trim(),
   isRunning: false,
   messages: [],
   activeDb: 'employees',
@@ -502,7 +502,7 @@ async function runOrchestration() {
   const text = el.directiveInput.value.trim();
   if (!text) return;
 
-  const { ParentSalesManager, MarketTrendAnalyst, WorkDistributor, ProgressTracker } = window.SalesPulseAgents;
+  const { ParentSalesManager, MarketTrendAnalyst, WorkDistributor, ProgressTracker } = window.SalesRelayAgents;
 
   resetUI();
   state.isRunning = true;

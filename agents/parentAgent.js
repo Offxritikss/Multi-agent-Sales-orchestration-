@@ -2,9 +2,9 @@
 // Supports 7 orchestration patterns, auto-parses project directives,
 // and synthesizes decisions across all 4 Company Databases.
 
-window.SalesPulseAgents = window.SalesPulseAgents || {};
+window.SalesRelayAgents = window.SalesRelayAgents || {};
 
-window.SalesPulseAgents.ParentSalesManager = {
+window.SalesRelayAgents.ParentSalesManager = {
   name: 'Parent (Sales Manager)',
 
   decomposeDirective(text, metrics, employees) {
@@ -94,7 +94,7 @@ window.SalesPulseAgents.ParentSalesManager = {
 
   async callGroq(apiKey, agentRole, instruction, ctx, onFallback) {
     if (!apiKey) return null;
-    const model = window.SALESPULSE_CONFIG?.GROQ_MODEL || 'llama-3.3-70b-versatile';
+    const model = window.SALESRELAY_CONFIG?.GROQ_MODEL || 'llama-3.3-70b-versatile';
     try {
       const dbSummary = ctx.roster.map((r) => `${r.name} (${r.role}, ${r.region}, load:${r.baseLoad}%)`).join('; ');
       const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {

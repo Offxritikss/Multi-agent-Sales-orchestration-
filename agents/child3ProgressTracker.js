@@ -1,9 +1,9 @@
 // Child Agent 3: Progress & Update Tracker
 // Monitors employee capacity, stalled deals, churn follow-up urgency, and conversion gaps.
 
-window.SalesPulseAgents = window.SalesPulseAgents || {};
+window.SalesRelayAgents = window.SalesRelayAgents || {};
 
-window.SalesPulseAgents.ProgressTracker = {
+window.SalesRelayAgents.ProgressTracker = {
   name: 'Child 3 (Progress & Update Tracker)',
 
   track(ctx, allocations, dbs) {

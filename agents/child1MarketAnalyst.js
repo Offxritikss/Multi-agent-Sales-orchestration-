@@ -2,9 +2,9 @@
 // Analyzes market opportunities, customer churn signals, and lead conversion blockers
 // using the Customer DB, Sales Performance DB, and Lead DB.
 
-window.SalesPulseAgents = window.SalesPulseAgents || {};
+window.SalesRelayAgents = window.SalesRelayAgents || {};
 
-window.SalesPulseAgents.MarketTrendAnalyst = {
+window.SalesRelayAgents.MarketTrendAnalyst = {
   name: 'Child 1 (Market & Funnel Analyst)',
 
   analyze(ctx, dbs) {

@@ -2,9 +2,9 @@
 // Allocates leads, high-priority deals, and churn follow-ups based on employee
 // availability, expertise/skills, region match, and historical win rate.
 
-window.SalesPulseAgents = window.SalesPulseAgents || {};
+window.SalesRelayAgents = window.SalesRelayAgents || {};
 
-window.SalesPulseAgents.WorkDistributor = {
+window.SalesRelayAgents.WorkDistributor = {
   name: 'Child 2 (Work Distributor)',
 
   distribute(ctx, dbs, rebalanceMode = false) {
