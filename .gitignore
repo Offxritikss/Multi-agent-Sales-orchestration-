@@ -1,0 +1,4 @@
+# Keep local API keys out of GitHub
+config.js
+.DS_Store
+Thumbs.db

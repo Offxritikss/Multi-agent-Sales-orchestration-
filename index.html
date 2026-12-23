@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SalesPulse AI — Multi-Agent Orchestration Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="5" r="3" />
+            <circle cx="5" cy="19" r="3" />
+            <circle cx="19" cy="19" r="3" />
+            <path d="M12 8v4M12 12l-6 4.5M12 12l6 4.5" />
+          </svg>
+        </div>
+        <div>
+          <h1>SalesPulse Orchestrator</h1>
+          <p class="subtitle">1 Parent Agent (Sales Manager) + 3 Child Agents • Enterprise Multi-Agent Studio</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="mode-pill">
+          <span class="dot" id="engineDot"></span>
+          <span id="engineLabel">Simulation Engine</span>
+        </div>
+        <button id="resetBtn" class="btn btn-white-outline" type="button">Reset</button>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="workspace">
+      <!-- Left Column: Clean Controls Only -->
+      <aside class="panel input-panel">
+        <div class="panel-header">
+          <div class="title-with-icon">
+            <span class="icon-badge icon-violet">⚡</span>
+            <h2>Manager Directive</h2>
+          </div>
+          <span class="badge">Auto-Sync</span>
+        </div>
+
+        <label class="field-label" for="directiveInput">Explain your project &amp; requirements (auto-fills metrics below):</label>
+        <textarea
+          id="directiveInput"
+          rows="4"
+          placeholder="Describe your sales project, target region, leads, deal value, priority %, conversion target, or specific employees..."
+        >Quarterly sales target crisis in North America: we have 90 leads with $18,000 average deal value, 40% high priority, and a 25% conversion target. Maya is overloaded with 2 stalled deals.</textarea>
+
+        <div class="presets">
+          <span class="field-label">Scenarios:</span>
+          <div class="preset-chips">
+            <button class="chip" data-preset="quarterly_crisis" type="button">Quarterly Sales Crisis</button>
+            <button class="chip" data-preset="market_expansion" type="button">New Market Expansion</button>
+            <button class="chip" data-preset="employee_overload" type="button">Employee Overload</button>
+            <button class="chip" data-preset="customer_churn" type="button">Customer Churn Alert</button>
+            <button class="chip" data-preset="lead_conversion" type="button">Lead Conversion Emergency</button>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-item full-span">
+            <label class="field-label" for="patternSelect">Orchestration Pattern (7 Modes)</label>
+            <select id="patternSelect" class="select-white">
+              <option value="parallel">1. Parallel Fan-Out → Fan-In</option>
+              <option value="sequential">2. Sequential Pipeline</option>
+              <option value="iterative">3. Iterative Feedback Loop</option>
+              <option value="hierarchical">4. Hierarchical Delegation</option>
+              <option value="conditional">5. Conditional Routing</option>
+              <option value="consensus">6. Consensus-Based</option>
+              <option value="event">7. Event-Driven</option>
+            </select>
+          </div>
+
+          <div class="control-item">
+            <label class="field-label" for="leadsInput">Incoming Leads</label>
+            <input id="leadsInput" class="input-white" type="number" min="1" max="5000" value="90" />
+          </div>
+          <div class="control-item">
+            <label class="field-label" for="dealValueInput">Avg Deal Value ($)</label>
+            <input id="dealValueInput" class="input-white" type="number" min="100" step="500" value="18000" />
+          </div>
+          <div class="control-item">
+            <label class="field-label" for="highPriorityInput">High Priority (%)</label>
+            <input id="highPriorityInput" class="input-white" type="number" min="0" max="100" value="40" />
+          </div>
+          <div class="control-item">
+            <label class="field-label" for="conversionInput">Conversion Target (%)</label>
+            <input id="conversionInput" class="input-white" type="number" min="1" max="100" value="25" />
+          </div>
+
+          <div class="control-item full-span">
+            <label class="field-label" for="regionSelect">Target Region</label>
+            <div class="region-row">
+              <select id="regionSelect" class="select-white">
+                <option value="North America">North America</option>
+                <option value="Europe (EMEA)">Europe (EMEA)</option>
+                <option value="APAC">APAC</option>
+                <option value="Global">Global</option>
+              </select>
+              <input id="customRegionInput" class="input-white" type="text" placeholder="Add region..." />
+              <button id="addRegionBtn" class="btn btn-white-outline btn-sm" type="button">+ Add</button>
+            </div>
+          </div>
+
+          <div class="control-item full-span">
+            <label class="field-label" for="speedSelect">Demo Execution Mode</label>
+            <select id="speedSelect" class="select-white">
+              <option value="1">Normal (Auto)</option>
+              <option value="0.45">Fast (Auto)</option>
+              <option value="1.6">Slow Presentation (Auto)</option>
+              <option value="step">Step-by-Step (Click Continue)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="run-actions">
+          <button id="runBtn" class="btn btn-white btn-full" type="button">▶ Run Orchestration</button>
+          <button id="continueBtn" class="btn btn-accent btn-full hidden" type="button">Continue Next Step →</button>
+        </div>
+
+        <!-- Compact DB Status Summary -->
+        <div class="db-summary-bar" id="dbSummaryBar">
+          <span>Active DBs: <strong id="dbSummaryText">4 Emp • 4 Cust • 4 Sales • 5 Leads</strong></span>
+          <button id="jumpToDbBtn" class="link-btn" type="button">Manage Data →</button>
+        </div>
+      </aside>
+
+      <!-- Right Column: Topology + Tabbed Workspace -->
+      <section class="right-stage">
+        <!-- Topology Visualizer -->
+        <div class="panel graph-panel">
+          <div class="panel-header">
+            <div class="title-with-icon">
+              <span class="icon-badge icon-cyan">◎</span>
+              <h2>Live Agent Topology</h2>
+            </div>
+            <span id="phaseIndicator" class="phase-pill">Ready</span>
+          </div>
+
+          <div class="topology" id="topology">
+            <svg class="connectors" viewBox="0 0 900 300" preserveAspectRatio="none">
+              <path id="line-1" class="conn-line" d="M 450 88 C 450 142, 155 124, 155 182" />
+              <path id="line-2" class="conn-line" d="M 450 88 L 450 182" />
+              <path id="line-3" class="conn-line" d="M 450 88 C 450 142, 745 124, 745 182" />
+              <circle id="packet-1" class="packet" r="6" cx="450" cy="88" />
+              <circle id="packet-2" class="packet" r="6" cx="450" cy="88" />
+              <circle id="packet-3" class="packet" r="6" cx="450" cy="88" />
+            </svg>
+
+            <div class="agent-node parent-node" id="node-parent">
+              <div class="node-top">
+                <span class="role-tag parent-tag">
+                  <span class="mini-icon icon-violet">★</span> PARENT ORCHESTRATOR
+                </span>
+                <span class="status-badge status-idle" id="status-parent">Idle</span>
+              </div>
+              <h3>Sales Manager (Team Lead)</h3>
+              <p id="task-parent">Waiting for directive to decompose &amp; delegate.</p>
+            </div>
+
+            <div class="children-row">
+              <div class="agent-node child-node" id="node-child1">
+                <div class="node-top">
+                  <span class="role-tag child1-tag">
+                    <span class="mini-icon icon-cyan">◈</span> CHILD 1
+                  </span>
+                  <span class="status-badge status-idle" id="status-child1">Idle</span>
+                </div>
+                <h3>Market Trend Analyst</h3>
+                <p id="task-child1">Analyzes market opportunities, churn &amp; conversion blockers.</p>
+              </div>
+
+              <div class="agent-node child-node" id="node-child2">
+                <div class="node-top">
+                  <span class="role-tag child2-tag">
+                    <span class="mini-icon icon-emerald">❖</span> CHILD 2
+                  </span>
+                  <span class="status-badge status-idle" id="status-child2">Idle</span>
+                </div>
+                <h3>Work Distributor</h3>
+                <p id="task-child2">Assigns leads, follow-ups &amp; rebalances rep capacity.</p>
+              </div>
+
+              <div class="agent-node child-node" id="node-child3">
+                <div class="node-top">
+                  <span class="role-tag child3-tag">
+                    <span class="mini-icon icon-amber">▲</span> CHILD 3
+                  </span>
+                  <span class="status-badge status-idle" id="status-child3">Idle</span>
+                </div>
+                <h3>Progress &amp; Update Tracker</h3>
+                <p id="task-child3">Audits rep updates, SLA risks, churn &amp; pipeline health.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabbed Output & Database Panes -->
+        <div class="panel output-panel">
+          <div class="tabs-header">
+            <div class="tabs">
+              <button class="tab active" data-tab="dashboard" type="button">
+                <span class="tab-icon icon-violet">■</span> Overview
+              </button>
+              <button class="tab" data-tab="assigned" type="button">
+                <span class="tab-icon icon-emerald">✓</span> Assigned Works (<span id="assignedCount">0</span>)
+              </button>
+              <button class="tab" data-tab="messages" type="button">
+                <span class="tab-icon icon-cyan">⇄</span> Message Bus (<span id="msgCount">0</span>)
+              </button>
+              <button class="tab" data-tab="databases" type="button">
+                <span class="tab-icon icon-amber">☷</span> Company Databases
+              </button>
+            </div>
+            <span class="muted small" id="runMeta">Ready</span>
+          </div>
+
+          <!-- Tab 1: Overview & Executive Decision -->
+          <div id="tab-dashboard" class="tab-content active">
+            <div class="synthesis-card">
+              <div class="card-title-row">
+                <h3>Parent Agent Executive Decision &amp; Resolution</h3>
+                <span class="badge" id="patternBadge">Awaiting Run</span>
+              </div>
+              <p id="synthesisText" class="muted">
+                Enter your project requirements on the left and click Run Orchestration.
+              </p>
+            </div>
+
+            <div class="results-grid">
+              <article class="result-card">
+                <div class="card-title-row">
+                  <h4><span class="mini-icon icon-cyan">◈</span> Market &amp; Funnel</h4>
+                  <span class="dot-tag c1">Child 1</span>
+                </div>
+                <div id="out-child1" class="card-body muted">No analysis yet.</div>
+              </article>
+
+              <article class="result-card">
+                <div class="card-title-row">
+                  <h4><span class="mini-icon icon-emerald">❖</span> Allocation Summary</h4>
+                  <span class="dot-tag c2">Child 2</span>
+                </div>
+                <div id="out-child2" class="card-body muted">No assignments yet.</div>
+              </article>
+
+              <article class="result-card">
+                <div class="card-title-row">
+                  <h4><span class="mini-icon icon-amber">▲</span> Tracking &amp; Alerts</h4>
+                  <span class="dot-tag c3">Child 3</span>
+                </div>
+                <div id="out-child3" class="card-body muted">No tracking report yet.</div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Tab 2: Dedicated Assigned Works Pane -->
+          <div id="tab-assigned" class="tab-content">
+            <div id="assignedWorksContainer" class="assigned-container">
+              <p class="muted">Run an orchestration to view detailed work assignments, lead counts, pipeline value, and follow-up actions per employee.</p>
+            </div>
+          </div>
+
+          <!-- Tab 3: Message Bus -->
+          <div id="tab-messages" class="tab-content">
+            <div id="messageLog" class="message-log">
+              <p class="muted">No messages exchanged yet.</p>
+            </div>
+          </div>
+
+          <!-- Tab 4: Company Databases Hub (4 DBs) -->
+          <div id="tab-databases" class="tab-content">
+            <div class="db-toolbar">
+              <div class="db-selector">
+                <button class="db-pill active" data-db="employees" type="button">Employee DB</button>
+                <button class="db-pill" data-db="customers" type="button">Customer DB</button>
+                <button class="db-pill" data-db="sales" type="button">Sales Performance DB</button>
+                <button class="db-pill" data-db="leads" type="button">Lead DB</button>
+              </div>
+              <div class="db-actions">
+                <label class="btn btn-white btn-sm upload-btn">
+                  Upload CSV/XLSX
+                  <input id="dbFileInput" type="file" accept=".csv,.xlsx,.xls" hidden />
+                </label>
+                <button id="downloadDbCsvBtn" class="btn btn-white-outline btn-sm" type="button">Sample CSV</button>
+                <button id="resetDbBtn" class="btn btn-white-outline btn-sm" type="button">Reset Default</button>
+              </div>
+            </div>
+            <p id="dbStatusMsg" class="muted small" style="margin-bottom: 10px;"></p>
+            <div id="dbTableWrap" class="db-table-wrap"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="agents/child1MarketAnalyst.js"></script>
+  <script src="agents/child2WorkDistributor.js"></script>
+  <script src="agents/child3ProgressTracker.js"></script>
+  <script src="agents/parentAgent.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
